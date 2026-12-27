@@ -493,10 +493,26 @@ Sensor-sparsity robustness analysis
 
 ---
 
+
 ## Repository Structure
 
 ```text
 physics_informed_thermal_digital_twin/
+│
+├── app.py                         # Streamlit application
+│
+├── thermotwin/                    # Reusable Python package
+│   ├── __init__.py
+│   ├── model.py                   # PINN architecture
+│   └── inference.py               # Model loading and prediction
+│
+├── models/
+│   └── thermotwin_pinn.pt         # Trained PINN checkpoint
+│
+├── tests/
+│   ├── __init__.py
+│   ├── test_checkpoint.py         # Checkpoint validation
+│   └── test_inference_grid.py     # Inference consistency tests
 │
 ├── data/
 │   ├── reference_temperature_field.npz
@@ -518,10 +534,33 @@ physics_informed_thermal_digital_twin/
 │   ├── 05_physics_informed_model.ipynb
 │   └── 06_inverse_problem_and_robustness.ipynb
 │
-├── .gitignore
-├── README.md
-└── requirements.txt
+├── requirements.txt              # Python dependencies
+├── .gitignore                    # Git exclusion rules
+└── README.md                     # Documentation
 ```
+
+### Code Organization
+
+The repository separates scientific experiments from
+reusable application code.
+
+- **`notebooks/`** — Numerical simulations, model training,
+  inverse problems, and scientific experiments.
+- **`thermotwin/`** — Reusable PyTorch architecture,
+  checkpoint loading, and temperature inference.
+- **`models/`** — Saved trained PINN checkpoint.
+- **`tests/`** — Checkpoint validation, numerical-reference
+  comparisons, and inference consistency checks.
+- **`data/`** — Synthetic sensor measurements and numerical
+  reference temperature fields.
+- **`figures/`** — Visualizations of scientific results.
+- **`app.py`** — Streamlit interface for interactive temperature
+  prediction, visualization, and error analysis.
+
+The application uses a pretrained model. Training and research
+experiments remain separate from application inference.
+```
+
 
 ---
 
@@ -553,6 +592,55 @@ Extends the project with inverse thermal-diffusivity estimation, simultaneous st
 
 ---
 
+## ThermoTwin Interactive Application
+
+The project includes a Streamlit application that provides
+an interactive interface for exploring predictions from
+the trained Physics-Informed Neural Network.
+
+### Features
+
+- Predict temperature at a selected position and time.
+- Visualize temperature profiles along the rod.
+- Compare PINN predictions with the FTCS reference.
+- Calculate MAE, RMSE, and maximum absolute error.
+- Inspect prediction errors at both rod boundaries.
+- Perform batch inference using a saved PyTorch model.
+
+### Running the Application
+
+Clone the repository and install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Start the Streamlit application:
+
+```bash
+python -m streamlit run app.py
+```
+
+The application loads the trained model from:
+
+`models/thermotwin_pinn.pt`
+
+### Application Constraints
+
+The current checkpoint represents a specific physical system:
+
+- Rod length: 1 metre
+- Time interval: 0–200 seconds
+- Fixed boundary temperatures: 20°C
+- Thermal diffusivity: 1.0 × 10⁻⁴ m²/s
+
+The application uses a pretrained PINN with soft enforcement
+of boundary conditions.
+
+It is a research prototype based on synthetic data and
+has not been validated for industrial operation.
+
+
 ## Technologies
 
 - Python
@@ -562,7 +650,8 @@ Extends the project with inverse thermal-diffusivity estimation, simultaneous st
 - PyTorch
 - Jupyter Notebook
 - VS Code
-
+- Streamlit
+- Git and GitHub
 ---
 
 ## Limitations
